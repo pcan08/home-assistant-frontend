@@ -15,6 +15,7 @@ import {
 import { customElement, property, query, state } from "lit/decorators";
 import { classMap } from "lit/directives/class-map";
 import { ifDefined } from "lit/directives/if-defined";
+import { renderColorBadge } from "../../common/color/render-color-badge";
 import { consume } from "../../common/decorators/consume";
 import { stopPropagation } from "../../common/dom/stop_propagation";
 import { internationalizationContext } from "../../data/context";
@@ -220,14 +221,19 @@ export class HaInput extends WaInputMixin(LitElement) {
     if (
       changedProperties.has("insetLabel") ||
       changedProperties.has("inputPrefix") ||
-      changedProperties.has("label")
+      changedProperties.has("label") ||
+      changedProperties.has("type")
     ) {
       this._syncStartSlot();
     }
   }
 
   private get _insetLabel(): boolean {
-    return this.insetLabel || (!!this.inputPrefix && !!this.label);
+    return (
+      this.insetLabel ||
+      (!!this.inputPrefix && !!this.label) ||
+      this.type === "color"
+    );
   }
 
   private async _syncStartSlot(): Promise<void> {
@@ -345,6 +351,7 @@ export class HaInput extends WaInputMixin(LitElement) {
               >`
             : nothing
         }
+        ${this.type === "color" ? this._renderColorValue() : nothing}
         ${
           this.inputSuffix
             ? html`<span slot="end">${this.inputSuffix}</span>`
@@ -389,6 +396,21 @@ export class HaInput extends WaInputMixin(LitElement) {
         </div>
       </wa-input>
     `;
+  }
+
+  // The native color input stays the real control, but is transparent and
+  // covers the field, so the browser swatch is replaced by this value.
+  private _renderColorValue(): TemplateResult {
+    // Same fallback as the native input, which turns any value that isn't a
+    // simple #rrggbb colour into black.
+    const value = this.value ?? "";
+    const color = /^#[0-9a-f]{6}$/i.test(value) ? value : "#000000";
+    return html`<span slot="start" class="color-value">
+      <span class="color-swatch" aria-hidden="true"
+        >${renderColorBadge(color)}</span
+      >
+      <span class="color-code" dir="ltr">${color.toUpperCase()}</span>
+    </span>`;
   }
 
   protected renderStartDefault(): TemplateResult | typeof nothing {
@@ -539,15 +561,32 @@ export class HaInput extends WaInputMixin(LitElement) {
         padding-top: 0;
       }
       :host([type="color"]) wa-input::part(input) {
-        padding-top: var(--ha-space-6);
-        padding-bottom: 2px;
+        position: absolute;
+        inset: 0;
+        box-sizing: border-box;
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        opacity: 0;
+      }
+      :host([type="color"]) wa-input:not(:disabled)::part(input) {
         cursor: pointer;
       }
-      :host([type="color"]) wa-input.no-label::part(input) {
-        padding: var(--ha-space-2);
+      .color-value {
+        display: flex;
+        align-items: center;
+        gap: var(--ha-space-3);
+        margin-top: var(--ha-space-3);
+        font-variant-numeric: tabular-nums;
       }
-      :host([type="color"]) wa-input.no-label::part(base) {
-        padding: 0;
+      wa-input.no-label .color-value {
+        margin-top: 0;
+      }
+      .color-swatch {
+        display: flex;
+      }
+      .color-code {
+        unicode-bidi: isolate;
       }
       wa-input::part(input)::placeholder {
         color: var(--ha-color-neutral-60);

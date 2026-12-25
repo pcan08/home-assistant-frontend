@@ -44,7 +44,7 @@ Built on the Web Awesome input (`wa-input`), from the Home Assistant fork `@home
 1. **container**: the field, filled with a line at the bottom, or outlined.
 2. **label**: floats inside the field and moves up when there is a value or focus.
 3. **start**: optional content before the value, like an icon or a prefix.
-4. **value**: the native input where people type.
+4. **value**: the native input where people type. For the color type, the value shows a swatch and the code of the colour, and the native input stays the control.
 5. **end**: optional content after the value, like a suffix.
 6. **clear button**: optional icon button that clears the value.
 7. **password toggle**: optional icon button that shows or hides a password.
@@ -80,6 +80,7 @@ Built on the Web Awesome input (`wa-input`), from the Home Assistant fork `@home
 - `state.11` Disabled: the whole field is dimmed, and the value can't be changed or focused.
 - `state.12` Read-only: people can read and copy the value, but not change it.
 - `state.13` Invalid: the field becomes invalid when the code marks it invalid or when a form check finds the value invalid.
+- `state.14` `[open]` Disabled colour field: the swatch and the code are dimmed with the rest of the field.
 
 **Behaviour** `[review]`
 
@@ -95,6 +96,7 @@ Built on the Web Awesome input (`wa-input`), from the Home Assistant fork `@home
 - `content.1` The clear and password buttons have localised names.
 - `content.2` The clear and password button names fall back to English when no translations are available. This is on purpose, see the decision log.
 - `content.3` The clear button is named "Clear". The password toggle is named "Show password" or "Hide password".
+- `content.4` `[open]` A colour field shows a rounded square swatch and the hex code of its value, aligned with the text of other fields. The browser swatch is hidden.
 
 **Accessibility** `[review]`
 
@@ -110,6 +112,7 @@ Built on the Web Awesome input (`wa-input`), from the Home Assistant fork `@home
 - `accessibility.10` A screen reader announces the field with its label, and reads the hint as its description.
 - `accessibility.11` Required, disabled and read-only are announced.
 - `accessibility.12` A field without a label has only its placeholder to describe it.
+- `accessibility.13` `[open]` The swatch of a colour field is hidden from screen readers. The native input keeps the label and announces its value.
 
 **Integration** `[review]`
 
@@ -129,6 +132,7 @@ Built on the Web Awesome input (`wa-input`), from the Home Assistant fork `@home
 
 - A `LitElement` with `WaInputMixin` that renders `wa-input` and maps its parts to Home Assistant tokens. Subclasses can add default start and end content.
 - Theme-facing custom properties are public API.
+- For the color type, the swatch and the code are rendered in the `start` slot, and the native input is transparent and covers the whole field, so it still takes the click and the focus.
 
 ## 4. Usage
 
@@ -174,3 +178,4 @@ Built on the Web Awesome input (`wa-input`), from the Home Assistant fork `@home
 | before record | Migrated from the contributors site                               | [Text input](https://contributors.home-assistant.io/design/components/input/), contributors site commit `270b5a8`                                                                                                               | contributors site |
 | 2026-12-05    | JSDoc corrected to match the code                                 | Mismatch fixed in the JSDoc: `integration.1` rewritten                                                                                                                                                                          | matthiasdebaat    |
 | 2026-12-16    | English fallback when a translation is missing, on purpose        | The build fills every language with English. A fallback only shows while translations load, in the gallery, and in custom cards or panels. Loading the English translations as well (option C) isn't worth it. Agreed on Slack. | bramkragten       |
+| 2026-12-25    | Proposed: colour field shows a square swatch and its hex code     | The browser swatch stretches over the whole field, looks different in every browser and hides the value. Same swatch as the gauge segments and the colour picker. Not decided yet, see `content.4`. PR: [open]                  | proposal          |
