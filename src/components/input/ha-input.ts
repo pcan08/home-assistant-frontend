@@ -232,6 +232,8 @@ export class HaInput extends WaInputMixin(LitElement) {
     return (
       this.insetLabel ||
       (!!this.inputPrefix && !!this.label) ||
+      // The label of a colour field stays above the swatch instead of
+      // moving past it.
       this.type === "color"
     );
   }
@@ -584,9 +586,6 @@ export class HaInput extends WaInputMixin(LitElement) {
       }
       .color-swatch {
         display: flex;
-      }
-      .color-code {
-        unicode-bidi: isolate;
       }
       wa-input::part(input)::placeholder {
         color: var(--ha-color-neutral-60);

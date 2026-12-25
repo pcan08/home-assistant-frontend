@@ -97,6 +97,7 @@ Built on the Web Awesome input (`wa-input`), from the Home Assistant fork `@home
 - `content.2` The clear and password button names fall back to English when no translations are available. This is on purpose, see the decision log.
 - `content.3` The clear button is named "Clear". The password toggle is named "Show password" or "Hide password".
 - `content.4` `[open]` A colour field shows a rounded square swatch and the hex code of its value, aligned with the text of other fields. The browser swatch is hidden.
+- `content.5` `[open]` A colour field without a value shows `#000000`, the colour the native input opens with. Still to decide: show the code, or only the swatch, when no value is set.
 
 **Accessibility** `[review]`
 
@@ -113,6 +114,7 @@ Built on the Web Awesome input (`wa-input`), from the Home Assistant fork `@home
 - `accessibility.11` Required, disabled and read-only are announced.
 - `accessibility.12` A field without a label has only its placeholder to describe it.
 - `accessibility.13` `[open]` The swatch of a colour field is hidden from screen readers. The native input keeps the label and announces its value.
+- `accessibility.14` `[open]` Still to decide: whether the visible hex code of a colour field should be hidden from screen readers, since the native input already announces its value. Not tested with a screen reader yet.
 
 **Integration** `[review]`
 
